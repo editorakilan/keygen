@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeyWeave — Password Pattern Studio</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="10" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            <circle cx="12" cy="16" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1>KeyWeave</h1>
+          <p class="subtitle">Offline Password &amp; Pattern Studio</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="pill-badge" title="Works 100% offline directly from file://">
+          <span class="dot-online"></span> 100% Offline
+        </span>
+        <span class="kbd-hint" title="Press Ctrl+Enter anywhere to generate">Ctrl + Enter</span>
+        <a class="btn-icon" href="https://github.com/editorakilan/keygen" target="_blank" rel="noopener noreferrer"
+          aria-label="Open GitHub repository" title="GitHub Repository">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd"
+              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+        </a>
+        <button id="themeToggle" class="btn-icon" type="button" aria-label="Toggle light or dark theme"
+          title="Toggle Theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="studio-column">
+        <!-- Clean 4-Tab Selector (on top) -->
+        <nav class="mode-tabs" role="tablist" aria-label="Password Modes">
+          <button class="tab-btn active" role="tab" aria-selected="true" data-mode="auto" type="button">
+            Auto Pattern
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-mode="onepass" type="button">
+            1Password Style
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-mode="text" type="button">
+            From User Text
+          </button>
+          <button class="tab-btn" role="tab" aria-selected="false" data-mode="mask" type="button">
+            Pattern Mask
+          </button>
+        </nav>
+
+        <!-- Configuration Card (on top) -->
+        <div class="card config-card">
+          <!-- 1. AUTO PATTERN ENGINE -->
+          <div id="panel-auto" class="mode-panel active">
+            <div class="panel-head">
+              <div>
+                <h2>Automatic Pattern Engine</h2>
+                <p class="panel-desc">Automatically picks and rotates strong pattern structures.</p>
+              </div>
+              <button id="customizeAutoMaskBtn" class="btn btn-secondary btn-sm" type="button">
+                Edit Mask
+              </button>
+            </div>
+
+            <div class="profile-grid" id="autoProfileGrid"></div>
+
+            <div class="control-row">
+              <label class="checkbox-card">
+                <input type="checkbox" id="autoRotateToggle" checked />
+                <div>
+                  <strong>Auto-Rotate Pattern</strong>
+                  <span>New structure on each generate</span>
+                </div>
+              </label>
+              <label class="checkbox-card">
+                <input type="checkbox" id="autoExcludeAmbiguous" />
+                <div>
+                  <strong>Easy to Read</strong>
+                  <span>Skip 0, O, 1, l, I</span>
+                </div>
+              </label>
+            </div>
+
+            <div class="auto-preview-box">
+              <span class="label-muted">Active Pattern:</span>
+              <code id="autoMaskPreview" class="code-pill">—</code>
+            </div>
+          </div>
+
+          <!-- 2. 1PASSWORD STYLE MODE -->
+          <div id="panel-onepass" class="mode-panel">
+            <div class="panel-head">
+              <div>
+                <h2>1Password Style Generator</h2>
+                <p class="panel-desc">Choose Memorable Words, Random Characters, or a clean Numeric PIN.</p>
+              </div>
+            </div>
+
+            <div class="submode-switch submode-switch-3">
+              <button type="button" class="onepass-type-btn submode-btn active" data-optype="memorable">
+                Memorable
+              </button>
+              <button type="button" class="onepass-type-btn submode-btn" data-optype="random">
+                Random
+              </button>
+              <button type="button" class="onepass-type-btn submode-btn" data-optype="pin">
+                PIN
+              </button>
+            </div>
+
+            <!-- 1Password Memorable -->
+            <div id="op-memorable" class="op-subpanel">
+              <div class="field-group">
+                <div class="range-header">
+                  <label for="opWordCountRange">Words</label>
+                  <span class="range-val" id="opWordCountVal">5 words</span>
+                </div>
+                <input type="range" id="opWordCountRange" min="3" max="10" value="5" />
+              </div>
+
+              <div class="split-3">
+                <div class="field-group">
+                  <label for="opSeparatorSelect">Separator</label>
+                  <select id="opSeparatorSelect" class="select-input">
+                    <option value="hyphen" selected>Hyphens (-)</option>
+                    <option value="digit">Random Numbers (0–9)</option>
+                    <option value="period">Periods (.)</option>
+                    <option value="underscore">Underscores (_)</option>
+                    <option value="space">Spaces ( )</option>
+                    <option value="none">None</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="opCapitalizeSelect">Capitalize</label>
+                  <select id="opCapitalizeSelect" class="select-input">
+                    <option value="first" selected>First Letters</option>
+                    <option value="one">One Random Word</option>
+                    <option value="all">ALL CAPS</option>
+                    <option value="none">lowercase</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="opWordPoolSelect">Word Pool</label>
+                  <select id="opWordPoolSelect" class="select-input">
+                    <option value="mix" selected>English + Tanglish</option>
+                    <option value="en-tamil">English + Tamil (தமிழ்)</option>
+                    <option value="tamil">Tamil Only (தமிழ்)</option>
+                    <option value="all-mix">All Mix (EN + Tanglish + தமிழ்)</option>
+                    <option value="tanglish">Tanglish Only</option>
+                    <option value="english">English Only</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 1Password Random -->
+            <div id="op-random" class="op-subpanel hidden">
+              <div class="field-group">
+                <div class="range-header">
+                  <label for="opRandomLengthRange">Characters</label>
+                  <span class="range-val" id="opRandomLengthVal">20</span>
+                </div>
+                <input type="range" id="opRandomLengthRange" min="8" max="64" value="20" />
+              </div>
+
+              <div class="control-row">
+                <label class="checkbox-card">
+                  <input type="checkbox" id="opNumbersToggle" checked />
+                  <div><strong>Numbers</strong><span>Include 0–9</span></div>
+                </label>
+                <label class="checkbox-card">
+                  <input type="checkbox" id="opSymbolsToggle" checked />
+                  <div><strong>Symbols</strong><span>Include !@#$...</span></div>
+                </label>
+                <label class="checkbox-card">
+                  <input type="checkbox" id="opEasyReadToggle" />
+                  <div><strong>Easy to Read</strong><span>Skip 0, O, 1, l, I</span></div>
+                </label>
+              </div>
+            </div>
+
+            <!-- 1Password PIN -->
+            <div id="op-pin" class="op-subpanel hidden">
+              <div class="field-group">
+                <div class="range-header">
+                  <label for="opPinLengthRange">PIN Length</label>
+                  <span class="range-val" id="opPinLengthVal">6 digits</span>
+                </div>
+                <input type="range" id="opPinLengthRange" min="4" max="12" value="6" />
+                <div class="quick-chips">
+                  <button type="button" class="chip-btn" data-pinlen="4">4 digits</button>
+                  <button type="button" class="chip-btn" data-pinlen="6">6 digits</button>
+                  <button type="button" class="chip-btn" data-pinlen="8">8 digits</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. FROM USER TEXT MODE -->
+          <div id="panel-text" class="mode-panel">
+            <div class="panel-head">
+              <div>
+                <h2>From Your Text</h2>
+                <p class="panel-desc">Type a name or phrase (e.g. Thalaiva) to auto-generate password combos.</p>
+              </div>
+            </div>
+
+            <div class="split-2">
+              <div class="field-group">
+                <label for="userTextInput">Your Text</label>
+                <input type="text" id="userTextInput" class="text-input"
+                  placeholder="e.g. Thalaiva" value="Thalaiva" autocomplete="off" />
+              </div>
+              <div class="field-group">
+                <label for="userContextInput">Site / App Tag (Optional)</label>
+                <input type="text" id="userContextInput" class="text-input" placeholder="e.g. github.com"
+                  autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="submode-switch submode-switch-3">
+              <button type="button" class="submode-btn active" data-textmode="combo">
+                Text Combo Mix
+              </button>
+              <button type="button" class="submode-btn" data-textmode="stylize">
+                Smart Transform
+              </button>
+              <button type="button" class="submode-btn" data-textmode="derive">
+                SHA-256 Derive
+              </button>
+            </div>
+
+            <!-- Combo Mix -->
+            <div id="textComboOptions" class="suboptions-grid">
+              <div class="field-group">
+                <label for="comboStyleSelect">Combo Style</label>
+                <select id="comboStyleSelect" class="select-input">
+                  <option value="auto-mix" selected>Auto Combo Mix</option>
+                  <option value="prefix">Text + Pattern</option>
+                  <option value="suffix">Pattern + Text</option>
+                  <option value="weave">Weave Inside</option>
+                  <option value="wrapped">Wrapped Bookend</option>
+                  <option value="passphrase-combo">Word + Text</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="comboLeetSelect">Letter Styling</label>
+                <select id="comboLeetSelect" class="select-input">
+                  <option value="subtle" selected>Balanced Leet + Case</option>
+                  <option value="strong">Strong Symbol Leet</option>
+                  <option value="none">Clean Letters Only</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Smart Transform -->
+            <div id="textStylizeOptions" class="suboptions-grid hidden">
+              <div class="field-group">
+                <label for="textExtractSelect">Extract</label>
+                <select id="textExtractSelect" class="select-input">
+                  <option value="full">Full Text</option>
+                  <option value="compact">Compact</option>
+                  <option value="initials">Word Initials</option>
+                  <option value="consonants">Consonants</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="textLeetSelect">Leetspeak</label>
+                <select id="textLeetSelect" class="select-input">
+                  <option value="subtle" selected>Subtle</option>
+                  <option value="strong">Strong</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="textCaseSelect">Case</label>
+                <select id="textCaseSelect" class="select-input">
+                  <option value="alternating" selected>Alternating</option>
+                  <option value="title">Title Case</option>
+                  <option value="random">Random</option>
+                  <option value="preserve">Preserve</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="textAppendMaskInput">Suffix Pattern</label>
+                <input type="text" id="textAppendMaskInput" class="text-input mono" value="-ddSS" placeholder="-ddSS" />
+              </div>
+            </div>
+
+            <!-- SHA-256 Derive -->
+            <div id="textDeriveOptions" class="suboptions-grid hidden">
+              <div class="field-group">
+                <label for="deriveTargetSelect">Output Format</label>
+                <select id="deriveTargetSelect" class="select-input">
+                  <option value="random">Strong Random</option>
+                  <option value="mask">Pattern Mask</option>
+                  <option value="passphrase">1Password Memorable</option>
+                  <option value="auto">Auto-Pattern</option>
+                </select>
+              </div>
+              <div class="field-group" id="deriveLengthGroup">
+                <label for="deriveLengthRange">Length: <strong id="deriveLengthVal">16</strong></label>
+                <input type="range" id="deriveLengthRange" min="8" max="64" value="16" />
+              </div>
+              <div class="field-group full-span hidden" id="deriveMaskGroup">
+                <label for="deriveMaskInput">Deterministic Mask</label>
+                <input type="text" id="deriveMaskInput" class="text-input mono" value="Ulll-dddd-SSll-U9!" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. PATTERN MASK MODE -->
+          <div id="panel-mask" class="mode-panel">
+            <div class="panel-head">
+              <div>
+                <h2>Pattern Mask</h2>
+                <p class="panel-desc">Build exact rules with tokens or pick a preset below.</p>
+              </div>
+              <label class="toggle-inline">
+                <input type="checkbox" id="maskExcludeAmbiguous" />
+                <span>Easy to Read</span>
+              </label>
+            </div>
+
+            <div class="field-group">
+              <div class="input-with-btn">
+                <input type="text" id="maskInput" class="text-input mono" value="U*d!l-*A9s*-l*U!d-*sA9*"
+                  placeholder="e.g. U*d!l-*A9s*-l*U!d-*sA9*" />
+                <button id="clearMaskBtn" class="btn btn-secondary btn-sm" type="button">Clear</button>
+              </div>
+            </div>
+
+            <div id="tokenPalette" class="token-palette"></div>
+            <div id="maskPresetGrid" class="preset-grid"></div>
+          </div>
+        </div>
+
+        <!-- Primary Output Display -->
+        <div class="card output-card">
+          <div class="output-header">
+            <div class="active-meta">
+              <span id="activeModeBadge" class="mode-badge">Auto Pattern</span>
+              <span id="activePatternDisplay" class="pattern-code" title="Pattern or rule used">Initializing...</span>
+            </div>
+            <div class="output-header-controls">
+              <label class="toggle-inline" title="Auto-regenerate on option changes">
+                <input type="checkbox" id="autoRegenToggle" checked />
+                <span>Auto</span>
+              </label>
+              <button id="toggleMaskOutput" class="btn-ghost btn-sm" type="button">Hide</button>
+            </div>
+          </div>
+
+          <div class="password-stage" id="passwordStage">
+            <div id="passwordOutput" class="password-display" aria-live="polite" tabindex="0" title="Click to copy">
+            </div>
+            <div class="stage-actions">
+              <button id="copyMainBtn" class="btn btn-primary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                <span>Copy</span>
+              </button>
+              <button id="generateBtn" class="btn btn-accent" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 4v6h-6" />
+                  <path d="M1 20v-6h6" />
+                  <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                </svg>
+                <span>Generate</span>
+              </button>
+              <button id="batchBtn" class="btn btn-secondary" type="button" title="Generate 5 variations">
+                ×5
+              </button>
+            </div>
+          </div>
+
+          <!-- Strength & Metrics -->
+          <div class="strength-panel">
+            <div class="strength-bar-row">
+              <div class="strength-track">
+                <div id="strengthFill" class="strength-fill"></div>
+              </div>
+              <span id="strengthLabel" class="strength-label">—</span>
+            </div>
+            <div class="metrics-row">
+              <span class="metric-chip" id="entropyMetric">0 bits</span>
+              <span class="metric-chip" id="crackTimeMetric">Crack: —</span>
+              <span class="metric-chip" id="lengthMetric">0 chars</span>
+              <span class="metric-breakdown" id="breakdownMetric"></span>
+            </div>
+          </div>
+
+          <!-- Quick User Text Combo Bar -->
+          <div class="combo-bar">
+            <div class="combo-bar-controls">
+              <input
+                type="text"
+                id="quickComboTextInput"
+                class="text-input"
+                placeholder="Optional: Add your text combo (e.g. Thalaiva)"
+                autocomplete="off"
+              />
+              <select id="quickComboStyleSelect" class="select-input combo-style-select" title="Combo style">
+                <option value="auto-mix" selected>Auto Combo</option>
+                <option value="prefix">Text + Pattern</option>
+                <option value="suffix">Pattern + Text</option>
+                <option value="weave">Weave Inside</option>
+                <option value="wrapped">Wrapped</option>
+                <option value="passphrase-combo">Word + Text</option>
+              </select>
+              <button id="clearQuickComboBtn" class="btn btn-secondary btn-sm hidden" type="button">Clear</button>
+            </div>
+          </div>
+
+          <!-- Batch Drawer -->
+          <div id="batchDrawer" class="batch-drawer hidden">
+            <div class="batch-header">
+              <span>5 Variations</span>
+              <div class="batch-actions">
+                <button id="copyAllBatchBtn" class="btn-ghost btn-sm" type="button">Copy All</button>
+                <button id="closeBatchBtn" class="btn-ghost btn-sm" type="button">Close</button>
+              </div>
+            </div>
+            <ul id="batchList" class="batch-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY SIDEBAR -->
+      <aside class="history-column">
+        <div class="card history-card">
+          <div class="history-header">
+            <div>
+              <h2>History <span id="historyCountBadge" class="count-badge">0</span></h2>
+            </div>
+            <label class="toggle-inline" title="Save generated passwords locally">
+              <input type="checkbox" id="saveHistoryToggle" checked />
+              <span>Record</span>
+            </label>
+          </div>
+
+          <div class="history-toolbar">
+            <input type="search" id="historySearchInput" class="text-input"
+              placeholder="Search history..." />
+            <div class="history-filter-row">
+              <select id="historyModeFilter" class="select-input select-sm">
+                <option value="all">All</option>
+                <option value="pinned">Pinned</option>
+                <option value="auto">Auto Pattern</option>
+                <option value="onepass">1Password</option>
+                <option value="text">From Text</option>
+                <option value="mask">Mask</option>
+              </select>
+              <button id="revealAllHistoryBtn" class="btn-ghost btn-sm" type="button">Reveal</button>
+              <button id="exportHistoryBtn" class="btn-ghost btn-sm" type="button">Export</button>
+              <button id="clearHistoryBtn" class="btn-ghost btn-sm danger-text" type="button">Clear</button>
+            </div>
+          </div>
+
+          <ul id="historyList" class="history-list"></ul>
+
+          <div id="historyEmptyState" class="empty-state">
+            <p>No passwords yet</p>
+            <span>Generated passwords will appear here.</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script defer src="./app.bundle.js"></script>
+</body>
+
+</html>
